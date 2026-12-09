@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dono.sh</title>
+  <meta name="description" content="Brian Donohue's workshop: small apps, toys and other hobbyist stuff.">
+  <meta property="og:title" content="dono.sh">
+  <meta property="og:description" content="Brian Donohue's workshop: small apps, toys and other hobbyist stuff.">
+  <meta property="og:url" content="https://dono.sh/">
+  <meta property="og:image" content="https://dono.sh/assets/img/harbour-watch.webp">
+  <meta name="theme-color" content="#101816">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="me" href="https://briandonohue.ca">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script>try { const r = new URLSearchParams(location.search).get("rice") || localStorage.getItem("rice"); if (r && r !== "atlas") document.documentElement.dataset.rice = r; } catch {}</script>
+  <script src="/assets/rice.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="rice" role="group" aria-label="Theme"><span class="cmd"><b>$</b> rice apply</span><span class="now">Night Atlas</span></div>
+  <p class="prompt"><b>dono@terra</b> ~ $ whoami</p>
+  <h1>dono<span class="dot">.</span>sh<span class="cursor" aria-hidden="true"></span></h1>
+  <p class="lede">I'm Brian Donohue, in Halifax. This is my workshop: the small apps and toys I build, and other hobbyist stuff.
+    The front door, with who I am and what I do for work, is <a href="https://briandonohue.ca">briandonohue.ca</a>.</p>
+
+  <h2>Apps</h2>
+  <a class="card" href="https://harbour.dono.sh">
+    <img src="/assets/img/harbour-watch.webp" width="1600" height="880" alt="Harbour Watch: a dark nautical chart of Nova Scotia with lighthouse and ship markers">
+    <div class="body">
+      <span class="name">Harbour Watch</span><span class="url">harbour.dono.sh</span>
+      <p>A live chart of Nova Scotia, New Brunswick and the waters around them: coastal relief, lighthouse signals and the ships moving right now. Take the tour into Halifax Harbour!</p>
+    </div>
+  </a>
+
+  <h2>Writing</h2>
+  <a class="card" href="/network/">
+    <img src="/assets/img/orrery.webp" width="1200" height="900" alt="The orrery: every device on the home network drawn as a planet or moon around the router">
+    <div class="body">
+      <span class="name">A home network named after the solar system</span>
+      <p>It started literally by my desktop's case name - Terra. I then decided to apply the theme to the whole network. The router is the Sun, the desktop is Earth, and the home server is Jupiter and each of its containers is a moon. I also built an app to display it all in a web-browser, and a terminal, because why not.</p>
+    </div>
+  </a>
+
+  <h2>Elsewhere</h2>
+  <ul class="links">
+    <li><a href="https://briandonohue.ca">briandonohue.ca</a><span>who I am, work, projects</span></li>
+    <li><a href="https://github.com/donohfx">github.com/donohfx</a><span>code, including Harbour Watch</span></li>
+  </ul>
+</main>
+<footer>
+  dono.sh · Halifax, Nova Scotia · <a href="https://github.com/donohfx/dono.sh">source</a>
+</footer>
+</body>
+</html>
