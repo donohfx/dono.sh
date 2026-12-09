@@ -4,12 +4,12 @@
 @font-face { font-family: "Neon"; src: url("fonts/monaspace-neon-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
 :root {
-  --bg:#000000; --card:#0D1412; --line:#2C3C35; --dim:#4E5F57; --fg:#E4DFCA; --muted:#AAB8AB; --accent:#E2CC98; --green:#A6B88A; --blue:#A4C0AE; --teal:#8FB8B1; --red:#D9978E; --magenta:#B8A9CC;
+  --bg:#000000; --card:#0C0F0D; --line:#2A302D; --dim:#4F5853; --fg:#E3E8E5; --muted:#A8B2AD; --accent:#D3DBD6; --green:#A9BBA2; --blue:#93A8C8; --teal:#93B8C0; --red:#D9978E; --magenta:#B8A9CC;
   --mono: "Neon", "Monaspace Neon", ui-monospace, Menlo, monospace;
   color-scheme: dark;
 }
 [data-rice="atlas"]  { --bg:#101816; --card:#16201d; --line:#26312c; --dim:#56645c; --fg:#e4dfca; --muted:#8c9b92; --accent:#e2cc98; --green:#a6b88a; --blue:#96adca; --teal:#89b6aa; --red:#d9978e; --magenta:#b8a9cc; }
-[data-rice="moon"]   { --bg:#000000; --card:#0C0F0D; --line:#2A302D; --dim:#4F5853; --fg:#E3E8E5; --muted:#A8B2AD; --accent:#D3DBD6; --green:#A9BBA2; --blue:#93A8C8; --teal:#93B8C0; --red:#D9978E; --magenta:#B8A9CC; }
+[data-rice="oled"]   { --bg:#000000; --card:#0D1412; --line:#2C3C35; --dim:#4E5F57; --fg:#E4DFCA; --muted:#AAB8AB; --accent:#E2CC98; --green:#A6B88A; --blue:#A4C0AE; --teal:#8FB8B1; --red:#D9978E; --magenta:#B8A9CC; }
 [data-rice="nord"]   { --bg:#2E3440; --card:#3B4252; --line:#4C566A; --dim:#616E88; --fg:#ECEFF4; --muted:#B4BCCB; --accent:#88C0D0; --green:#A3BE8C; --blue:#81A1C1; --teal:#8FBCBB; --red:#BF616A; --magenta:#B48EAD; }
 [data-rice="desert"] { --bg:#19120C; --card:#261E18; --line:#51443B; --dim:#6E5D50; --fg:#EFE0D6; --muted:#D6C3B6; --accent:#FFB77D; --green:#C5CB96; --blue:#E3C0A6; --teal:#C5CB96; --red:#F0907A; --magenta:#D9A3B8; }
 [data-rice="glass"]  { --bg:#1A2023; --card:#222A2F; --line:#5C6C75; --dim:#5C6C75; --fg:#F2F2F3; --muted:#AFB3B6; --accent:#86ADC6; --green:#9FC3B5; --blue:#757CBD; --teal:#9075BD; --red:#D48A97; --magenta:#9075BD; }
@@ -25,6 +25,7 @@ b, strong { font-weight: 700; }
 /* Links: no underline; reverse video on hover, like a selected row. */
 a { color: var(--accent); text-decoration: none; }
 a:hover, a:focus-visible { background: var(--accent); color: var(--bg); outline: none; }
+p a, figcaption a { text-decoration: underline dotted; text-underline-offset: 3px; }
 code { font: inherit; color: var(--teal); }
 
 /* tmux-style status bar on top. */

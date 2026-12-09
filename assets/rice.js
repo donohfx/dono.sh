@@ -1,19 +1,19 @@
 // Rice cycler (the "t" key / button in the key bar), keyboard shortcuts for the key bar, and the Halifax clock.
 // The rice choice is kept in localStorage; the inline snippet in <head> applies it before first paint.
 const RICES = [
+  ["moon", "Moon", "#000000"],
   ["oled", "Night Atlas OLED", "#000000"],
   ["atlas", "Night Atlas", "#101816"],
-  ["moon", "Moon", "#000000"],
   ["nord", "Nord", "#2E3440"],
   ["desert", "Desert", "#19120C"],
   ["glass", "Glass", "#1A2023"],
 ];
 const root = document.documentElement;
 const riceBtn = document.querySelector(".keys .rice");
-const current = () => root.dataset.rice || "oled";
+const current = () => root.dataset.rice || "moon";
 function setRice(id) {
-  if (id === "oled") delete root.dataset.rice; else root.dataset.rice = id;
-  try { id === "oled" ? localStorage.removeItem("rice") : localStorage.setItem("rice", id); } catch {}
+  if (id === "moon") delete root.dataset.rice; else root.dataset.rice = id;
+  try { id === "moon" ? localStorage.removeItem("rice") : localStorage.setItem("rice", id); } catch {}
   const r = RICES.find(r => r[0] === id);
   if (riceBtn) riceBtn.querySelector("span").textContent = `rice: ${r[1]}`;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", r[2]);
@@ -22,7 +22,7 @@ function nextRice() {
   const i = RICES.findIndex(r => r[0] === current());
   setRice(RICES[(i + 1) % RICES.length][0]);
 }
-setRice(RICES.some(r => r[0] === current()) ? current() : "oled");
+setRice(RICES.some(r => r[0] === current()) ? current() : "moon");
 riceBtn?.addEventListener("click", nextRice);
 
 // Keys: whatever <kbd> a key-bar entry shows is its shortcut.
