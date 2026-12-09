@@ -1,31 +1,41 @@
-// Theme picker: one swatch per desktop rice. Choice is kept in localStorage; the inline snippet in <head>
-// applies it before first paint.
+// Rice cycler (the "t" key / button in the key bar), keyboard shortcuts for the key bar, and the Halifax clock.
+// The rice choice is kept in localStorage; the inline snippet in <head> applies it before first paint.
 const RICES = [
-  ["atlas", "Night Atlas", "#101816", "#E2CC98"],
-  ["oled", "Night Atlas OLED", "#000000", "#E2CC98"],
-  ["moon", "Moon", "#000000", "#D3DBD6"],
-  ["nord", "Nord", "#2E3440", "#88C0D0"],
-  ["desert", "Desert", "#19120C", "#FFB77D"],
-  ["glass", "Glass", "#1A2023", "#86ADC6"],
+  ["atlas", "Night Atlas", "#101816"],
+  ["oled", "Atlas OLED", "#000000"],
+  ["moon", "Moon", "#000000"],
+  ["nord", "Nord", "#2E3440"],
+  ["desert", "Desert", "#19120C"],
+  ["glass", "Glass", "#1A2023"],
 ];
-const box = document.querySelector(".rice");
-if (box) {
-  const now = box.querySelector(".now");
-  const current = () => document.documentElement.dataset.rice || "atlas";
-  const set = (id) => {
-    if (id === "atlas") delete document.documentElement.dataset.rice; else document.documentElement.dataset.rice = id;
-    try { id === "atlas" ? localStorage.removeItem("rice") : localStorage.setItem("rice", id); } catch {}
-    const r = RICES.find(r => r[0] === id);
-    now.textContent = r[1];
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", r[2]);
-    box.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
-  };
-  for (const [id, name, bg, ac] of RICES) {
-    const b = document.createElement("button");
-    b.type = "button"; b.dataset.id = id; b.title = name; b.setAttribute("aria-label", `${name} theme`);
-    b.style.setProperty("--sw-bg", bg); b.style.setProperty("--sw-ac", ac);
-    b.addEventListener("click", () => set(id));
-    box.append(b);
+const root = document.documentElement;
+const riceBtn = document.querySelector(".keys .rice");
+const current = () => root.dataset.rice || "atlas";
+function setRice(id) {
+  if (id === "atlas") delete root.dataset.rice; else root.dataset.rice = id;
+  try { id === "atlas" ? localStorage.removeItem("rice") : localStorage.setItem("rice", id); } catch {}
+  const r = RICES.find(r => r[0] === id);
+  if (riceBtn) riceBtn.querySelector("span").textContent = `rice: ${r[1]}`;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", r[2]);
+}
+function nextRice() {
+  const i = RICES.findIndex(r => r[0] === current());
+  setRice(RICES[(i + 1) % RICES.length][0]);
+}
+setRice(RICES.some(r => r[0] === current()) ? current() : "atlas");
+riceBtn?.addEventListener("click", nextRice);
+
+// Keys: whatever <kbd> a key-bar entry shows is its shortcut.
+addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea")) return;
+  for (const el of document.querySelectorAll(".keys a, .keys button")) {
+    if (el.querySelector("kbd")?.textContent === e.key) { e.preventDefault(); el.click(); el.focus({ preventScroll: true }); return; }
   }
-  set(RICES.some(r => r[0] === current()) ? current() : "atlas");
+});
+
+const clock = document.querySelector(".tmux .clock");
+if (clock) {
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Halifax", hour: "2-digit", minute: "2-digit", hour12: false });
+  const tick = () => { clock.textContent = `Halifax ${fmt.format(new Date())}`; };
+  tick(); setInterval(tick, 15000);
 }

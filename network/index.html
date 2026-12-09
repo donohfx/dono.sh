@@ -16,15 +16,14 @@
   <script src="/assets/rice.js" defer></script>
 </head>
 <body>
+<header class="tmux"><span class="sess">dono</span><a href="/">0:home</a><a href="/network/" aria-current="page">1:network</a><span class="right clock">Halifax</span></header>
 <main>
-  <div class="rice" role="group" aria-label="Theme"><span class="cmd"><b>$</b> rice apply</span><span class="now">Night Atlas</span></div>
-  <p class="back"><a href="/">← dono.sh</a></p>
-  <p class="prompt"><b>dono@terra</b> ~ $ cat network.md</p>
+  <p class="prompt"><b>dono@terra</b> ~ $ less writing/network.md</p>
   <h1>A home network named after the solar system</h1>
   <p class="lede">Every device in the house is named after something in the solar system. I chose names based on function, sort of.
     It started as a way to stop typing IP addresses and turned into a small hobby and a useful tool.</p>
 
-  <h2>The bodies</h2>
+  <h2 id="bodies">The bodies</h2>
   <table class="bodies">
     <thead><tr><th>Name</th><th>What it is</th><th>Why</th></tr></thead>
     <tbody>
@@ -48,7 +47,7 @@
   <p>The names live in one place, the home DNS server, and never on the devices themselves. Type <code>terra</code> anywhere
     in the house and you reach the desktop; the TVs and speakers keep their normal names in AirPlay and the Home app.</p>
 
-  <h2>Jupiter and its moons</h2>
+  <h2 id="jupiter">Jupiter and its moons</h2>
   <p>Jupiter is an old quad-core desktop running <a href="https://www.proxmox.com/">Proxmox</a>. Each job gets its own small
     Debian container, and each container is one of Jupiter's moons. They're tiny: the biggest uses half a gigabyte of
     memory, and all of them are backed up every night to a second drive.</p>
@@ -78,7 +77,7 @@
     names only resolve inside the house. Old bookmarks still work: the pages send a browser that asks for
     <code>http://terra.lan</code> to the HTTPS address instead.</p>
 
-  <h2>The pages</h2>
+  <h2 id="pages">The pages</h2>
   <p>Each computer runs a tiny status page, a single Python file with no dependencies beyond
     <code>psutil</code>, that shows what the machine is doing right now: load, memory, temperatures, disks and the
     busiest processes. Jupiter's also lists its moons and when the last backup ran. The orrery reads them all.</p>
@@ -92,7 +91,7 @@
   </figure>
   <p>Every page takes its colours from whatever theme the desktop is using. Change the desktop and the pages change with it.</p>
 
-  <h2>Terra</h2>
+  <h2 id="terra">Terra</h2>
   <p>Terra is the desktop: CachyOS with Hyprland in a small Fractal Terra case, an AMD Ryzen 7 9800X3D and a Radeon RX 9070 XT. The
     look is a set of themes I can switch in one command. My favourite, Night Atlas, turns the wallpaper into a live chart of
     the Nova Scotia coast at night, with real ships moving on it. <a href="https://harbour.dono.sh">Harbour Watch</a> is
@@ -102,10 +101,18 @@
     <figcaption>Night Atlas on Terra.</figcaption>
   </figure>
 
-  <p class="back" style="margin-top:3rem"><a href="/">← dono.sh</a></p>
+  <p class="prompt" style="margin-top:3rem"><b>(END)</b> <span class="cursor" aria-hidden="true"></span></p>
 </main>
 <footer>
   dono.sh · Halifax, Nova Scotia · <a href="https://briandonohue.ca">briandonohue.ca</a>
 </footer>
+<nav class="keys" aria-label="Shortcuts">
+  <a href="/"><kbd>q</kbd><span>Back</span></a>
+  <a href="#bodies"><kbd>1</kbd><span>Bodies</span></a>
+  <a href="#jupiter"><kbd>2</kbd><span>Jupiter</span></a>
+  <a href="#pages" class="hide-sm"><kbd>3</kbd><span>Pages</span></a>
+  <a href="#terra" class="hide-sm"><kbd>4</kbd><span>Terra</span></a>
+  <button type="button" class="rice"><kbd>t</kbd><span>rice: Night Atlas</span></button>
+</nav>
 </body>
 </html>
