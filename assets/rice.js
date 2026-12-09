@@ -25,9 +25,15 @@ function nextRice() {
 setRice(RICES.some(r => r[0] === current()) ? current() : "moon");
 riceBtn?.addEventListener("click", nextRice);
 
-// Keys: whatever <kbd> a key-bar entry shows is its shortcut.
+// Keys: numbers switch pages (the "N:" tabs in the top bar, like tmux windows); letters are the
+// key-bar entries for the current page, whatever their <kbd> shows.
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea")) return;
+  if (/^[0-9]$/.test(e.key)) {
+    const tab = [...document.querySelectorAll(".tmux a")].find(a => a.textContent.startsWith(e.key + ":"));
+    if (tab) { e.preventDefault(); tab.click(); }
+    return;
+  }
   for (const el of document.querySelectorAll(".keys a, .keys button")) {
     if (el.querySelector("kbd")?.textContent === e.key) { e.preventDefault(); el.click(); el.focus({ preventScroll: true }); return; }
   }
