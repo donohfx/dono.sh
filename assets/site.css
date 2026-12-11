@@ -134,7 +134,15 @@ footer a { color: var(--muted); }
 .sh-hide { display: none !important; }
 body.sh-cleared footer { display: none; }
 html.sh-boot main { visibility: hidden; }
-@media (max-width: 900px) { .keys button.hide-sm { display: none; } }   /* until shell.js has hidden what it will print (head script; 2.5 s fallback) */
+/* With JS, the bottom bar is a second tmux status line: a "run" block, then commands as window-like chips. */
+.keys.status { display: flex; flex-wrap: nowrap; gap: 0; background: var(--card); color: var(--muted); overflow-x: auto; scrollbar-width: none; }
+.keys.status > * { flex: none; padding: 0 1ch; }
+.keys.status .sess { background: var(--teal); color: var(--bg); font-weight: 700; margin-right: 1ch; }
+.keys.status button { font: inherit; color: var(--muted); background: none; border: 0; cursor: pointer; display: inline; }
+.keys.status button:hover, .keys.status button:focus-visible { background: var(--accent); color: var(--bg); outline: none; }
+.keys.status .right { margin-left: auto; color: var(--dim); }
+@media (max-width: 900px) { .keys button.hide-sm, .keys.status .right { display: none; } }
+@media (max-width: 560px) { .keys button.hide-xs { display: none; } }   /* until shell.js has hidden what it will print (head script; 2.5 s fallback) */
 
 @media (max-width: 560px) {
   body { font-size: 13px; }

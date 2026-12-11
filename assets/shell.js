@@ -338,10 +338,12 @@ function mountShell() {
     };
   }
 
-  // ---- Midnight Commander bar: F1-F10, same on every page; a click types the command and runs it ----
-  const BAR = [["Help", "help"], ["Ls", "ls"], ["Home", "cd ~"], ["Network", "cd network"], ["thebe", "cd thebe"],
-               ["Harbour", "./harbour"], ["Rice", "rice next"], ["Clear", "clear"], ["Sudo", "sudo -s"], ["Quit", "exit"]];
+  // ---- bottom bar: a second tmux status line of commands, same on every page. A click types the command and
+  // runs it; F1-F10 are the same ten, in order (shown on hover). [label, command]
+  const BAR = [["help", "help"], ["ls", "ls"], ["cd ~", "cd ~"], ["cd network", "cd network"], ["cd thebe", "cd thebe"],
+               ["./harbour", "./harbour"], ["rice", "rice next"], ["clear", "clear"], ["sudo", "sudo -s"], ["exit", "exit"]];
   const SMALL_HIDE = new Set([6, 8, 9]);
+  const PHONE_HIDE = new Set([3, 4, 5]);   // the cd chips: the top tabs already do that on a phone
   function fkey(n) {
     const c = BAR[n - 1]; if (!c || input.disabled || mode === "login") return;
     pending = null; input.type = "text"; setVal("");
@@ -350,7 +352,10 @@ function mountShell() {
   }
   const bar = document.querySelector("nav.keys");
   if (bar) {
-    bar.innerHTML = BAR.map(([label], i) => `<button type="button" data-f="${i + 1}"${SMALL_HIDE.has(i + 1) ? ' class="hide-sm"' : ""}><kbd>F${i + 1}</kbd><span>${label}</span></button>`).join("");
+    bar.classList.add("status");
+    bar.innerHTML = `<span class="sess">run</span>` +
+      BAR.map(([label], i) => `<button type="button" data-f="${i + 1}" title="F${i + 1}"${SMALL_HIDE.has(i + 1) ? ' class="hide-sm"' : PHONE_HIDE.has(i + 1) ? ' class="hide-xs"' : ""}>${escH(label)}</button>`).join("") +
+      `<span class="right">type anywhere</span>`;
     bar.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) fkey(+b.dataset.f); });
   }
   addEventListener("click", () => { if (playing) playing.skip = true; }, true);
