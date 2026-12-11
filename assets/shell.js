@@ -54,7 +54,7 @@ function mountShell() {
   line.classList.add("sh-line");
   // the input is sized to its text (the font is monospace) and its own thin caret is hidden: the block cursor follows the text
   line.innerHTML = `<span class="sh-ps">${psHTML()}</span> <span class="sh-edit"><input class="sh-in" aria-label="Type a command, or help"
-    autocomplete="off" autocapitalize="off" spellcheck="false"><span class="cursor" aria-hidden="true"></span><span class="sh-hint">type help</span></span>`;
+    autocomplete="off" autocapitalize="off" spellcheck="false"><span class="cursor" aria-hidden="true"></span><span class="sh-hint"># type help</span></span>`;
   const out = document.createElement("div"); out.className = "sh-out"; out.setAttribute("aria-live", "polite");
   line.before(out);
   const input = line.querySelector(".sh-in"), psEl = line.querySelector(".sh-ps");
