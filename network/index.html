@@ -11,15 +11,16 @@
   <meta property="og:image" content="https://dono.sh/assets/img/orrery.webp">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/site.css?v=20261210c">
+  <link rel="stylesheet" href="/assets/site.css?v=20261210d">
   <script>try { const r = new URLSearchParams(location.search).get("rice") || localStorage.getItem("rice"); if (r && r !== "moon") document.documentElement.dataset.rice = r; } catch {}</script>
-  <script src="/assets/rice.js?v=20261210c" defer></script>
-  <script src="/assets/shell.js?v=20261210c" defer></script>
+  <script>try { if (!sessionStorage.getItem("sh-seen:" + location.pathname) && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.classList.add("sh-boot"); setTimeout(() => document.documentElement.classList.remove("sh-boot"), 2500); } } catch {}</script>
+  <script src="/assets/rice.js?v=20261210d" defer></script>
+  <script src="/assets/shell.js?v=20261210d" defer></script>
 </head>
 <body>
 <header class="tmux"><span class="sess">dono</span><a href="/">0:home</a><a href="/network/" aria-current="page">1:network</a><a href="/thebe/">2:thebe</a><span class="right clock">Halifax</span></header>
 <main>
-  <p class="prompt"><b>dono@terra</b> ~ $ less writing/network.md</p>
+  <p class="prompt"><b>guest@dono.sh</b> ~ $ less writing/network.md</p>
   <h1>A home network named after the solar system</h1>
   <p class="lede">Every device in the house is named after something in the solar system. I chose names based on function, sort of.
     It started as a way to stop typing IP addresses and turned into a small hobby and a useful tool.</p>

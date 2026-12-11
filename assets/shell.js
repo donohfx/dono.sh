@@ -1,5 +1,7 @@
-// A small fake shell in the prompt at the bottom of each page: ls, cd, cat, sudo and friends, plus zsh-style
-// "did you mean" corrections (also used by the 404 page). Without JavaScript the prompt stays a plain line.
+// A small fake shell on every page: each page "logs in" by typing its opening command and printing itself line by line,
+// then the prompt at the bottom takes ls, cd, cat, sudo and friends, with zsh-style "did you mean" corrections (also used
+// by the 404 page). clear wipes the screen, whoami (or the page's own command) plays it back, exit logs out to a login
+// prompt. Visitors are "guest" until they log in under another name. Without JavaScript the page is plain and static.
 // The site map below is hand-kept: add a page or app here when one is added to the site.
 const SITE = {
   network: { kind: "dir", url: "/network/", desc: "a home network named after the solar system", date: "Dec 10",
@@ -12,11 +14,16 @@ const SITE = {
 };
 const HIDDEN = [".", "..", ".secrets"];
 const COMMANDS = ["help", "ls", "cd", "cat", "open", "pwd", "whoami", "date", "echo", "rice", "clear", "history",
-                  "uname", "sudo", "exit", "logout", "rm"];
+                  "uname", "sudo", "exit", "logout", "rm", "less", "watch", "login"];
+let user = "guest";
+try { user = sessionStorage.getItem("sh-user") || "guest"; } catch {}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const here = () => { if (document.querySelector(".nf-cmd")) return null; const seg = location.pathname.split("/").filter(Boolean)[0]; return SITE[seg]?.kind === "dir" ? seg : null; };
 const cwdLabel = () => here() ? "~/" + here() : "~";
 const escH = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const psHTML = () => `<b>${escH(user)}@dono.sh</b> <span class="sh-cwd">${cwdLabel()}</span> $`;
 
 // Damerau-Levenshtein distance, for zsh-style corrections
 function dist(a, b) {
@@ -46,11 +53,19 @@ function mountShell() {
   }
   line.classList.add("sh-line");
   // the input is sized to its text (the font is monospace) and its own thin caret is hidden: the block cursor follows the text
-  line.innerHTML = `<b>dono@terra</b> <span class="sh-cwd">${cwdLabel()}</span> $ <span class="sh-edit"><input class="sh-in" aria-label="Type a command, or help"
+  line.innerHTML = `<span class="sh-ps">${psHTML()}</span> <span class="sh-edit"><input class="sh-in" aria-label="Type a command, or help"
     autocomplete="off" autocapitalize="off" spellcheck="false"><span class="cursor" aria-hidden="true"></span><span class="sh-hint">type help</span></span>`;
   const out = document.createElement("div"); out.className = "sh-out"; out.setAttribute("aria-live", "polite");
   line.before(out);
-  const input = line.querySelector(".sh-in");
+  const input = line.querySelector(".sh-in"), psEl = line.querySelector(".sh-ps");
+  const main = document.querySelector("main");
+  // the page's opening command (first prompt line) and everything it printed, up to the live prompt
+  const is404 = !!document.querySelector(".nf-cmd");
+  const intro = is404 ? null : main.querySelector(":scope > .prompt:not(.sh-line)");
+  const introCmd = intro ? intro.textContent.replace(/^.*?\$\s*/, "").trim() : null;
+  const screen = () => [...main.children].filter(el => el !== out && el !== line);
+  document.querySelectorAll("main .prompt > b").forEach(b => { if (/@/.test(b.textContent)) b.textContent = `${user}@dono.sh`; });
+  let mode = "shell", playing = null;   // mode: shell | login
   const size = () => { input.style.width = input.value.length + "ch"; line.classList.toggle("sh-typed", input.value !== ""); };
   const setVal = v => { input.value = v; size(); };
   input.addEventListener("input", size);
@@ -58,6 +73,7 @@ function mountShell() {
   // Type anywhere: a printable key outside the prompt goes into it, like a terminal. Digits still switch the top tabs
   // (rice.js) while the prompt is empty; ":" just focuses it.
   addEventListener("keydown", e => {
+    if (playing) { if (!e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); playing.skip = true; } return; }
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea, select") || input.disabled) return;
     if (/^F([1-9]|10)$/.test(e.key)) { e.preventDefault(); return fkey(+e.key.slice(1)); }
     if (e.key.length !== 1 || (/[0-9]/.test(e.key) && !input.value)) return;
@@ -70,7 +86,8 @@ function mountShell() {
   let hi = hist.length, pending = null;   // pending: a question waiting for an answer (sudo password, zsh correction)
 
   const print = (html, cls = "") => { const p = document.createElement("div"); p.className = "sh-o " + cls; p.innerHTML = html; out.append(p); return p; };
-  const echo = (cmd, mask) => print(`<b>dono@terra</b> ${cwdLabel()} $ ${escH(mask ? "" : cmd)}`, "sh-echo");
+  const echo = (cmd, mask) => print(`${psHTML()} ${escH(mask ? "" : cmd)}`, "sh-echo");
+  const setPS = () => { psEl.innerHTML = mode === "login" ? "dono.sh login:" : psHTML(); };
   const ask = (q, handler, password) => { pending = handler; input.type = password ? "password" : "text"; print(escH(q), "sh-ask"); };
   const go = url => { location.href = url; };
   const linkFor = (name, e) => `<a class="sh-${e.kind}" href="${e.url}"${e.kind !== "dir" ? ' target="_blank" rel="noopener"' : ""}>${escH(name)}${e.kind === "dir" ? "/" : e.kind === "app" ? "*" : ""}</a>`;
@@ -178,21 +195,29 @@ function mountShell() {
         "cat thebe       live numbers from the pulsar search",
         "./harbour       run an app",
         "rice [name]     change the colours",
-        "clear · history · whoami · date · uname · exit",
+        "clear           wipe the screen; whoami brings it back",
+        "exit            log out (and back in as anyone you like)",
+        "history · date · uname · pwd",
         `<span class="sh-dim"># type anywhere · F1-F10 or the bar below · tab completes · ↑ recalls</span>`].join("\n"), "sh-pre");
       case "ls": case "ll": case "dir": return ls(cmd === "ll" ? ["-la", ...args] : args);
       case "cd": return cd(args[0]);
-      case "cat": case "less": case "more": return cat(args[0]);
+      case "cat": case "less": case "more":
+        if (introCmd && line === introCmd) return play(true);
+        return cat(args[0]);
+      case "watch":
+        if (introCmd && line === introCmd) return play(true);
+        return args.includes("thebe") ? go("/thebe/") : print("usage: watch [-n seconds] command");
       case "open": case "xdg-open": {
         const e = SITE[(args[0] || "").replace(/\/$/, "")];
         return e ? (e.kind === "dir" ? go(e.url) : window.open(e.url, "_blank", "noopener")) : print(`open: ${escH(arg || "missing operand")}: no such file`);
       }
       case "pwd": return print("/home/dono" + (here() ? "/" + here() : ""));
-      case "whoami": return print(`dono  <span class="sh-dim"># more at</span> <a href="https://briandonohue.ca">briandonohue.ca</a>`);
+      case "whoami": case "finger":
+        return here() || is404 ? go("/") : play(true);
       case "date": return print(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Halifax", dateStyle: "full", timeStyle: "long" }).format(new Date()));
       case "echo": return print(escH(arg));
       case "uname": return print(args.includes("-a") ? "dono.sh 1.0 html css js GitHub-Pages x86_64 Halifax/NS" : "dono.sh");
-      case "clear": out.innerHTML = ""; return;
+      case "clear": return clearAll();
       case "history": return print(hist.map((h, i) => `${String(i + 1).padStart(4)}  ${escH(h)}`).join("\n"), "sh-pre");
       case "rice": {
         if (typeof RICES === "undefined") return print("rice: not available on this page");
@@ -206,8 +231,8 @@ function mountShell() {
       }
       case "sudo": case "su": case "doas":
         if (!args.length && cmd === "sudo") return print("usage: sudo -h | -K | -k | -V\nusage: sudo [-AbEHknPS] [-u user] command");
-        return ask("[sudo] password for dono: ", () => {
-          print("dono is not in the sudoers file. This incident will be reported.", "sh-err");
+        return ask(`[sudo] password for ${user}: `, () => {
+          print(`${escH(user)} is not in the sudoers file. This incident will be reported.`, "sh-err");
         }, true);
       case "rm":
         if (args.some(a => /^-\w*[rR]/.test(a)) && args.some(a => a === "/" || a === "/*" || a === "~" || a === "*"))
@@ -215,11 +240,14 @@ function mountShell() {
         return print(`rm: cannot remove '${escH(args.filter(a => !a.startsWith("-"))[0] || "")}': Read-only file system`);
       case "exit": case "logout":
         print("logout\nConnection to dono.sh closed.", "sh-pre");
-        input.disabled = true; line.classList.add("sh-closed"); document.body.classList.add("sh-gone");
+        input.disabled = true;
+        setTimeout(() => { clearAll(); input.disabled = false; loginPrompt(); input.focus(); }, 900);
         return;
+      case "login": return loginPrompt();
       case "vim": case "vi": case "nano": case "emacs": case "nvim":
         return print(`${escH(cmd)}: read-only file system <span class="sh-dim"># the source is on</span> <a href="https://github.com/donohfx/dono.sh">GitHub</a>`);
       default: {
+        if (introCmd && line === introCmd) return play(true);   // the page's own opening command plays it back
         const nf = () => print(`zsh: command not found: ${escH(cmd)}`);
         if (!correct(cmd, COMMANDS, s => run([s, ...args].join(" ")), nf)) nf();
       }
@@ -239,23 +267,83 @@ function mountShell() {
     if (e.key === "Enter") {
       e.preventDefault();
       const v = input.value; setVal("");
-      if (pending) { const p = pending; pending = null; input.type = "text"; p(v); }
+      if (pending) { const p = pending; pending = null; if (mode !== "login") input.type = "text"; p(v); }
+      else if (mode === "login") loginPrompt();
       else { echo(v); run(v); }
       line.scrollIntoView({ block: "nearest" });
-    } else if (e.key === "Tab") { e.preventDefault(); if (!pending) complete(); }
+    } else if (e.key === "Tab") { e.preventDefault(); if (!pending && mode === "shell") complete(); }
     else if (e.key === "ArrowUp" && !pending) { e.preventDefault(); if (hi > 0) setVal(hist[--hi]); }
     else if (e.key === "ArrowDown" && !pending) { e.preventDefault(); hi = Math.min(hist.length, hi + 1); setVal(hist[hi] || ""); }
-    else if (e.key === "c" && e.ctrlKey) { e.preventDefault(); echo(input.value + "^C"); setVal(""); pending = null; input.type = "text"; }
-    else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); out.innerHTML = ""; }
+    else if (e.key === "c" && e.ctrlKey) { e.preventDefault(); if (mode === "login") return; echo(input.value + "^C"); setVal(""); pending = null; input.type = "text"; }
+    else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); if (mode === "shell") clearAll(); }
     else if (e.key === "Escape") input.blur();
   });
+
+  // ---- the screen: clear, play back, log in ---------------------------------------------------
+  function clearAll() {
+    if (playing) playing.skip = true;
+    screen().forEach(el => el.classList.add("sh-hide"));
+    out.innerHTML = "";
+    document.body.classList.add("sh-cleared");
+    scrollTo(0, 0);
+  }
+
+  // Type the page's opening command, then print the page one block at a time (the banner one row at a time).
+  // Any key or click skips to the end. animate=false shows it all at once.
+  async function play(animate) {
+    clearAll();
+    document.body.classList.remove("sh-cleared");
+    const job = playing = { skip: !animate || reduced };
+    line.classList.add("sh-hide");
+    if (intro) {
+      intro.classList.remove("sh-hide");
+      intro.innerHTML = `${psHTML()} <span class="sh-typed-cmd"></span><span class="cursor" aria-hidden="true"></span>`;
+      const t = intro.querySelector(".sh-typed-cmd");
+      for (const ch of introCmd) { if (job.skip) break; t.textContent += ch; await sleep(45 + Math.random() * 50); }
+      t.textContent = introCmd; intro.querySelector(".cursor")?.remove();
+      if (!job.skip) await sleep(250);
+    }
+    const rest = screen().filter(el => el !== intro);
+    const gap = Math.max(25, Math.min(110, 2000 / rest.length));
+    for (const el of rest) {
+      el.classList.remove("sh-hide");
+      if (job.skip) continue;
+      if (el.matches("pre.banner")) {   // block letters, one row at a time
+        const full = el.innerHTML, rows = full.split("\n");
+        for (let i = 1; i <= rows.length && !job.skip; i++) { el.innerHTML = rows.slice(0, i).join("\n"); await sleep(45); }
+        el.innerHTML = full;
+      } else await sleep(gap);
+    }
+    line.classList.remove("sh-hide");
+    if (playing === job) playing = null;
+    setPS();
+  }
+
+  function loginPrompt() {
+    mode = "login"; setPS(); input.type = "text";
+    pending = name => {
+      name = (name || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 16);
+      print(`dono.sh login: ${escH(name)}`, "sh-echo");
+      if (!name) return loginPrompt();
+      psEl.textContent = "Password:"; input.type = "password";
+      pending = () => {
+        print("Password:", "sh-echo"); input.type = "text";
+        if (name === "root") { print("Login incorrect", "sh-err"); return setTimeout(loginPrompt, 600); }
+        user = name; try { sessionStorage.setItem("sh-user", user); } catch {}
+        mode = "shell";
+        const when = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Halifax", weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+        print(`Last login: ${escH(when)} on ttys00${1 + Math.floor(Math.random() * 8)}`, "sh-dim");
+        setTimeout(() => play(true), 700);
+      };
+    };
+  }
 
   // ---- Midnight Commander bar: F1-F10, same on every page; a click types the command and runs it ----
   const BAR = [["Help", "help"], ["Ls", "ls"], ["Home", "cd ~"], ["Network", "cd network"], ["thebe", "cd thebe"],
                ["Harbour", "./harbour"], ["Rice", "rice next"], ["Clear", "clear"], ["Sudo", "sudo -s"], ["Quit", "exit"]];
   const SMALL_HIDE = new Set([6, 8, 9]);
   function fkey(n) {
-    const c = BAR[n - 1]; if (!c || input.disabled) return;
+    const c = BAR[n - 1]; if (!c || input.disabled || mode === "login") return;
     pending = null; input.type = "text"; setVal("");
     echo(c[1]); run(c[1]);
     line.scrollIntoView({ block: "nearest" });
@@ -265,7 +353,13 @@ function mountShell() {
     bar.innerHTML = BAR.map(([label], i) => `<button type="button" data-f="${i + 1}"${SMALL_HIDE.has(i + 1) ? ' class="hide-sm"' : ""}><kbd>F${i + 1}</kbd><span>${label}</span></button>`).join("");
     bar.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) fkey(+b.dataset.f); });
   }
+  addEventListener("click", () => { if (playing) playing.skip = true; }, true);
   size();
+  // the first visit to a page in a session plays its login; later visits (and reduced motion) just show it
+  let seen = false; try { seen = !!sessionStorage.getItem("sh-seen:" + location.pathname); sessionStorage.setItem("sh-seen:" + location.pathname, "1"); } catch {}
+  if (intro && !seen && !location.hash) play(true);
+  else if (intro) intro.innerHTML = `${psHTML()} ${escH(introCmd)}`;
+  document.documentElement.classList.remove("sh-boot");
   return { correct, print };
 }
 

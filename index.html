@@ -12,15 +12,16 @@
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="me" href="https://briandonohue.ca">
-  <link rel="stylesheet" href="/assets/site.css?v=20261210c">
+  <link rel="stylesheet" href="/assets/site.css?v=20261210d">
   <script>try { const r = new URLSearchParams(location.search).get("rice") || localStorage.getItem("rice"); if (r && r !== "moon") document.documentElement.dataset.rice = r; } catch {}</script>
-  <script src="/assets/rice.js?v=20261210c" defer></script>
-  <script src="/assets/shell.js?v=20261210c" defer></script>
+  <script>try { if (!sessionStorage.getItem("sh-seen:" + location.pathname) && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.classList.add("sh-boot"); setTimeout(() => document.documentElement.classList.remove("sh-boot"), 2500); } } catch {}</script>
+  <script src="/assets/rice.js?v=20261210d" defer></script>
+  <script src="/assets/shell.js?v=20261210d" defer></script>
 </head>
 <body>
 <header class="tmux"><span class="sess">dono</span><a href="/" aria-current="page">0:home</a><a href="/network/">1:network</a><a href="/thebe/">2:thebe</a><span class="right clock">Halifax</span></header>
 <main>
-  <p class="prompt"><b>dono@terra</b> ~ $ whoami</p>
+  <p class="prompt"><b>guest@dono.sh</b> ~ $ whoami</p>
   <pre class="banner" role="img" aria-label="dono.sh"><b>██████</b><i>╗  </i><b>██████</b><i>╗ </i><b>███</b><i>╗   </i><b>██</b><i>╗ </i><b>██████</b><i>╗    </i><b>███████</b><i>╗</i><b>██</b><i>╗  </i><b>██</b><i>╗</i>
 <b>██</b><i>╔══</i><b>██</b><i>╗</i><b>██</b><i>╔═══</i><b>██</b><i>╗</i><b>████</b><i>╗  </i><b>██</b><i>║</i><b>██</b><i>╔═══</i><b>██</b><i>╗   </i><b>██</b><i>╔════╝</i><b>██</b><i>║  </i><b>██</b><i>║</i>
 <b>██</b><i>║  </i><b>██</b><i>║</i><b>██</b><i>║   </i><b>██</b><i>║</i><b>██</b><i>╔</i><b>██</b><i>╗ </i><b>██</b><i>║</i><b>██</b><i>║   </i><b>██</b><i>║   </i><b>███████</b><i>╗</i><b>███████</b><i>║</i>
@@ -53,7 +54,7 @@
     </ul>
   </section>
 
-  <p class="prompt"><b>dono@terra</b> ~ $ <span class="cursor" aria-hidden="true"></span></p>
+  <p class="prompt"><b>guest@dono.sh</b> ~ $ <span class="cursor" aria-hidden="true"></span></p>
 </main>
 <footer>dono.sh · Halifax, Nova Scotia · <a href="https://github.com/donohfx/dono.sh">source</a></footer>
 <nav class="keys" aria-label="Shortcuts">

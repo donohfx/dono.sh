@@ -10,10 +10,11 @@
   <meta property="og:url" content="https://dono.sh/thebe/">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/site.css?v=20261210c">
+  <link rel="stylesheet" href="/assets/site.css?v=20261210d">
   <script>try { const r = new URLSearchParams(location.search).get("rice") || localStorage.getItem("rice"); if (r && r !== "moon") document.documentElement.dataset.rice = r; } catch {}</script>
-  <script src="/assets/rice.js?v=20261210c" defer></script>
-  <script src="/assets/shell.js?v=20261210c" defer></script>
+  <script>try { if (!sessionStorage.getItem("sh-seen:" + location.pathname) && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.classList.add("sh-boot"); setTimeout(() => document.documentElement.classList.remove("sh-boot"), 2500); } } catch {}</script>
+  <script src="/assets/rice.js?v=20261210d" defer></script>
+  <script src="/assets/shell.js?v=20261210d" defer></script>
   <style>
     .gauge { display: grid; grid-template-columns: 12ch 1fr 16ch; gap: 1ch; white-space: nowrap; }
     .gauge .k { color: var(--muted); }
@@ -36,7 +37,7 @@
 <body>
 <header class="tmux"><span class="sess">dono</span><a href="/">0:home</a><a href="/network/">1:network</a><a href="/thebe/" aria-current="page">2:thebe</a><span class="right clock">Halifax</span></header>
 <main>
-  <p class="prompt"><b>dono@jupiter</b> ~ $ watch -n 300 thebe</p>
+  <p class="prompt"><b>guest@dono.sh</b> ~ $ watch -n 300 thebe</p>
   <h1>thebe: searching for pulsars on spare cycles</h1>
   <p class="lede">My home server sits almost idle most of the day, so one of its containers, thebe, gives the spare CPU to
     <a href="https://einsteinathome.org/">Einstein@Home</a>. It's a volunteer computing project that searches telescope data

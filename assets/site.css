@@ -131,7 +131,10 @@ footer a { color: var(--muted); }
 .sh-hint { color: var(--dim); margin-left: 1ch; }
 .sh-typed .sh-hint, .sh-line:focus-within .sh-hint { display: none; }
 .sh-closed .sh-edit { display: none; }
-body.sh-gone main > :not(.sh-out):not(.sh-line) { opacity: 0.35; transition: opacity 0.6s; }
+.sh-hide { display: none !important; }
+body.sh-cleared footer { display: none; }
+html.sh-boot main { visibility: hidden; }
+@media (max-width: 900px) { .keys button.hide-sm { display: none; } }   /* until shell.js has hidden what it will print (head script; 2.5 s fallback) */
 
 @media (max-width: 560px) {
   body { font-size: 13px; }
