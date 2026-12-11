@@ -45,14 +45,25 @@ function mountShell() {
     const p = document.createElement("p"); p.className = "prompt"; line.after(p); line = p;
   }
   line.classList.add("sh-line");
-  line.innerHTML = `<b>dono@terra</b> <span class="sh-cwd">${cwdLabel()}</span> $ <input class="sh-in" aria-label="Type a command, or help"
-    autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help"><span class="cursor" aria-hidden="true"></span>`;
+  // the input is sized to its text (the font is monospace) and its own thin caret is hidden: the block cursor follows the text
+  line.innerHTML = `<b>dono@terra</b> <span class="sh-cwd">${cwdLabel()}</span> $ <span class="sh-edit"><input class="sh-in" aria-label="Type a command, or help"
+    autocomplete="off" autocapitalize="off" spellcheck="false"><span class="cursor" aria-hidden="true"></span><span class="sh-hint">type help</span></span>`;
   const out = document.createElement("div"); out.className = "sh-out"; out.setAttribute("aria-live", "polite");
   line.before(out);
   const input = line.querySelector(".sh-in");
+  const size = () => { input.style.width = input.value.length + "ch"; line.classList.toggle("sh-typed", input.value !== ""); };
+  const setVal = v => { input.value = v; size(); };
+  input.addEventListener("input", size);
   line.addEventListener("click", () => input.focus());
-  addEventListener("keydown", e => {   // ":" jumps to the prompt, like vim's command line
-    if (e.key === ":" && !e.target.closest("input, textarea")) { e.preventDefault(); input.focus(); input.scrollIntoView({ block: "center" }); }
+  // Type anywhere: a printable key outside the prompt goes into it, like a terminal. Digits still switch the top tabs
+  // (rice.js) while the prompt is empty; ":" just focuses it.
+  addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea, select") || input.disabled) return;
+    if (/^F([1-9]|10)$/.test(e.key)) { e.preventDefault(); return fkey(+e.key.slice(1)); }
+    if (e.key.length !== 1 || (/[0-9]/.test(e.key) && !input.value)) return;
+    e.preventDefault();
+    input.focus({ preventScroll: true }); line.scrollIntoView({ block: "nearest" });
+    if (e.key !== ":") setVal(input.value + e.key);
   });
 
   let hist = []; try { hist = JSON.parse(sessionStorage.getItem("sh-hist") || "[]"); } catch {}
@@ -168,7 +179,7 @@ function mountShell() {
         "./harbour       run an app",
         "rice [name]     change the colours",
         "clear · history · whoami · date · uname · exit",
-        `<span class="sh-dim"># ":" jumps here from anywhere · tab completes · ↑ recalls</span>`].join("\n"), "sh-pre");
+        `<span class="sh-dim"># type anywhere · F1-F10 or the bar below · tab completes · ↑ recalls</span>`].join("\n"), "sh-pre");
       case "ls": case "ll": case "dir": return ls(cmd === "ll" ? ["-la", ...args] : args);
       case "cd": return cd(args[0]);
       case "cat": case "less": case "more": return cat(args[0]);
@@ -186,6 +197,7 @@ function mountShell() {
       case "rice": {
         if (typeof RICES === "undefined") return print("rice: not available on this page");
         if (!args[0]) return print(RICES.map(r => `${r[0] === (document.documentElement.dataset.rice || "moon") ? "*" : " "} ${r[0].padEnd(7)} ${r[1]}`).join("\n"), "sh-pre");
+        if (args[0] === "next") { nextRice(); return print(`rice: ${escH(RICES.find(r => r[0] === (document.documentElement.dataset.rice || "moon"))[1])}`); }
         const r = RICES.find(r => r[0] === args[0].toLowerCase());
         if (r) { setRice(r[0]); return print(`rice: ${escH(r[1])}`); }
         if (!correct(args[0], RICES.map(r => r[0]), s => { setRice(s); print(`rice: ${escH(RICES.find(r => r[0] === s)[1])}`); },
@@ -203,7 +215,7 @@ function mountShell() {
         return print(`rm: cannot remove '${escH(args.filter(a => !a.startsWith("-"))[0] || "")}': Read-only file system`);
       case "exit": case "logout":
         print("logout\nConnection to dono.sh closed.", "sh-pre");
-        input.disabled = true; input.placeholder = ""; line.classList.add("sh-closed"); document.body.classList.add("sh-gone");
+        input.disabled = true; line.classList.add("sh-closed"); document.body.classList.add("sh-gone");
         return;
       case "vim": case "vi": case "nano": case "emacs": case "nvim":
         return print(`${escH(cmd)}: read-only file system <span class="sh-dim"># the source is on</span> <a href="https://github.com/donohfx/dono.sh">GitHub</a>`);
@@ -219,25 +231,41 @@ function mountShell() {
     const pool = parts.length ? [...Object.keys(SITE).map(n => n + (SITE[n].kind === "dir" ? "/" : "")), ...(here() ? Object.keys(SITE[here()].files) : [])]
                               : COMMANDS;
     const m = pool.filter(n => n.startsWith(last));
-    if (m.length === 1) input.value = [...parts, m[0]].join(" ") + (m[0].endsWith("/") ? "" : " ");
+    if (m.length === 1) setVal([...parts, m[0]].join(" ") + (m[0].endsWith("/") ? "" : " "));
     else if (m.length > 1) { echo(v); print(m.join("  ")); }
   }
 
   input.addEventListener("keydown", e => {
     if (e.key === "Enter") {
       e.preventDefault();
-      const v = input.value; input.value = "";
+      const v = input.value; setVal("");
       if (pending) { const p = pending; pending = null; input.type = "text"; p(v); }
       else { echo(v); run(v); }
       line.scrollIntoView({ block: "nearest" });
     } else if (e.key === "Tab") { e.preventDefault(); if (!pending) complete(); }
-    else if (e.key === "ArrowUp" && !pending) { e.preventDefault(); if (hi > 0) input.value = hist[--hi]; }
-    else if (e.key === "ArrowDown" && !pending) { e.preventDefault(); hi = Math.min(hist.length, hi + 1); input.value = hist[hi] || ""; }
-    else if (e.key === "c" && e.ctrlKey) { e.preventDefault(); echo(input.value + "^C"); input.value = ""; pending = null; input.type = "text"; }
+    else if (e.key === "ArrowUp" && !pending) { e.preventDefault(); if (hi > 0) setVal(hist[--hi]); }
+    else if (e.key === "ArrowDown" && !pending) { e.preventDefault(); hi = Math.min(hist.length, hi + 1); setVal(hist[hi] || ""); }
+    else if (e.key === "c" && e.ctrlKey) { e.preventDefault(); echo(input.value + "^C"); setVal(""); pending = null; input.type = "text"; }
     else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); out.innerHTML = ""; }
     else if (e.key === "Escape") input.blur();
   });
 
+  // ---- Midnight Commander bar: F1-F10, same on every page; a click types the command and runs it ----
+  const BAR = [["Help", "help"], ["Ls", "ls"], ["Home", "cd ~"], ["Network", "cd network"], ["thebe", "cd thebe"],
+               ["Harbour", "./harbour"], ["Rice", "rice next"], ["Clear", "clear"], ["Sudo", "sudo -s"], ["Quit", "exit"]];
+  const SMALL_HIDE = new Set([6, 8, 9]);
+  function fkey(n) {
+    const c = BAR[n - 1]; if (!c || input.disabled) return;
+    pending = null; input.type = "text"; setVal("");
+    echo(c[1]); run(c[1]);
+    line.scrollIntoView({ block: "nearest" });
+  }
+  const bar = document.querySelector("nav.keys");
+  if (bar) {
+    bar.innerHTML = BAR.map(([label], i) => `<button type="button" data-f="${i + 1}"${SMALL_HIDE.has(i + 1) ? ' class="hide-sm"' : ""}><kbd>F${i + 1}</kbd><span>${label}</span></button>`).join("");
+    bar.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) fkey(+b.dataset.f); });
+  }
+  size();
   return { correct, print };
 }
 

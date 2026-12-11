@@ -126,13 +126,11 @@ footer a { color: var(--muted); }
 .sh-yn { margin: 0 0.5ch; }
 .sh-line { display: flex; align-items: baseline; gap: 1ch; cursor: text; flex-wrap: nowrap; }
 .sh-line > b, .sh-line > .sh-cwd { flex: none; }
-.sh-in { flex: 1; min-width: 0; font: inherit; color: var(--fg); background: none; border: 0; outline: none; padding: 0; caret-color: var(--fg); }
-.sh-in::placeholder { color: var(--dim); }
-.sh-in:focus::placeholder { color: transparent; }
-.sh-in:focus + .cursor, .sh-in:not(:placeholder-shown) + .cursor { display: none; }
-.sh-line .cursor { order: 1; }
-.sh-line .sh-in { order: 2; }
-.sh-closed .sh-in { display: none; }
+.sh-edit { flex: 1; min-width: 0; display: flex; align-items: baseline; }
+.sh-in { width: 0; max-width: 100%; font: inherit; color: var(--fg); background: none; border: 0; outline: none; padding: 0; margin: 0; caret-color: transparent; }
+.sh-hint { color: var(--dim); margin-left: 1ch; }
+.sh-typed .sh-hint, .sh-line:focus-within .sh-hint { display: none; }
+.sh-closed .sh-edit { display: none; }
 body.sh-gone main > :not(.sh-out):not(.sh-line) { opacity: 0.35; transition: opacity 0.6s; }
 
 @media (max-width: 560px) {

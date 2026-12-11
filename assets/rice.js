@@ -29,11 +29,13 @@ riceBtn?.addEventListener("click", nextRice);
 // key-bar entries for the current page, whatever their <kbd> shows.
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea")) return;
-  if (/^[0-9]$/.test(e.key)) {
+  if (/^[0-9]$/.test(e.key) && !document.querySelector(".sh-in")?.value) {
     const tab = [...document.querySelectorAll(".tmux a")].find(a => a.textContent.startsWith(e.key + ":"));
     if (tab) { e.preventDefault(); tab.click(); }
     return;
   }
+  // without the shell (no JS from shell.js yet), the key bar's letters still work
+  if (document.querySelector(".sh-in")) return;
   for (const el of document.querySelectorAll(".keys a, .keys button")) {
     if (el.querySelector("kbd")?.textContent === e.key) { e.preventDefault(); el.click(); el.focus({ preventScroll: true }); return; }
   }
