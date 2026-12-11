@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>thebe: searching for pulsars on spare cycles · dono.sh</title>
+  <meta name="description" content="Live: my home server's spare CPU searching telescope data for pulsars with Einstein@Home, capped at 25 watts.">
+  <meta property="og:title" content="thebe: searching for pulsars on spare cycles">
+  <meta property="og:description" content="Live: a home server's spare CPU searching telescope data for pulsars with Einstein@Home, capped at 25 watts.">
+  <meta property="og:url" content="https://dono.sh/thebe/">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script>try { const r = new URLSearchParams(location.search).get("rice") || localStorage.getItem("rice"); if (r && r !== "moon") document.documentElement.dataset.rice = r; } catch {}</script>
+  <script src="/assets/rice.js" defer></script>
+  <script src="/assets/shell.js" defer></script>
+  <style>
+    .gauge { display: grid; grid-template-columns: 12ch 1fr 16ch; gap: 1ch; white-space: nowrap; }
+    .gauge .k { color: var(--muted); }
+    .gauge .bar { overflow: hidden; color: var(--line); }
+    .gauge .bar b { font-weight: 400; color: var(--teal); }
+    .gauge .v { text-align: right; }
+    .ps { width: 100%; border-collapse: collapse; margin: 0 0 1em; }
+    .ps th { text-align: left; background: var(--line); color: var(--fg); font-weight: 700; padding: 0 1ch; }
+    .ps td { padding: 0 1ch; vertical-align: top; white-space: nowrap; }
+    .ps td.num, .ps th.num { text-align: right; }
+    .ps td.what { white-space: normal; width: 100%; }
+    .ps .run { color: var(--green); }
+    .ps .dim { color: var(--dim); }
+    .kv { display: grid; grid-template-columns: max-content 1fr; gap: 0 3ch; margin: 0 0 1em; }
+    .kv dt { color: var(--muted); } .kv dd { margin: 0; }
+    .state { color: var(--green); } .state.warn { color: var(--red); }
+    @media (max-width: 560px) { .gauge { grid-template-columns: 9ch 1fr 12ch; } .ps .hide-sm { display: none; } }
+  </style>
+</head>
+<body>
+<header class="tmux"><span class="sess">dono</span><a href="/">0:home</a><a href="/network/">1:network</a><a href="/thebe/" aria-current="page">2:thebe</a><span class="right clock">Halifax</span></header>
+<main>
+  <p class="prompt"><b>dono@jupiter</b> ~ $ watch -n 300 thebe</p>
+  <h1>thebe: searching for pulsars on spare cycles</h1>
+  <p class="lede">My home server sits almost idle most of the day, so one of its containers, thebe, gives the spare CPU to
+    <a href="https://einsteinathome.org/">Einstein@Home</a>. It's a volunteer computing project that searches telescope data
+    for pulsars: spinning neutron stars whose beams sweep past Earth like a lighthouse. The CPU is capped at 25 watts, so it costs
+    a few dollars a month. These numbers come from the house every five minutes.</p>
+
+  <section class="win" id="now"><h2 class="title">thebe</h2><span class="meta" id="age">connecting…</span>
+    <p>status <span class="state" id="state">–</span></p>
+    <div class="gauge"><span class="k">cores</span><span class="bar" id="g-cores"></span><span class="v" id="v-cores">–</span></div>
+    <div class="gauge"><span class="k">progress</span><span class="bar" id="g-prog"></span><span class="v" id="v-prog">–</span></div>
+    <div class="gauge"><span class="k">power</span><span class="bar" id="g-power"></span><span class="v" id="v-power">–</span></div>
+    <p></p>
+  </section>
+
+  <section class="win" id="tasks"><h2 class="title">Tasks</h2><span class="meta">ps -u boinc</span>
+    <table class="ps">
+      <thead><tr><th>search</th><th class="num">done</th><th class="num hide-sm">left</th><th>state</th></tr></thead>
+      <tbody id="ps"><tr><td class="dim" colspan="4">waiting for the first update…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="win" id="totals"><h2 class="title">So far</h2><span class="meta">since 2026-12-10</span>
+    <dl class="kv">
+      <dt>tasks returned</dt><dd id="t-jobs">–</dd>
+      <dt>CPU time given</dt><dd id="t-cpu">–</dd>
+      <dt>credit</dt><dd id="t-credit">–</dd>
+      <dt>credit per day</dt><dd id="t-rac">–</dd>
+      <dt>cost</dt><dd id="t-cost">–</dd>
+    </dl>
+  </section>
+
+  <h2 id="how">How it works</h2>
+  <p>thebe is a small Debian container on Jupiter, the Proxmox server described on the <a href="/network/">network page</a>,
+    running the standard BOINC client. A power cap on the processor keeps all four cores at about 3.8 GHz instead of 4.2,
+    which does roughly two thirds of the work for a third of the power. Work pauses while the nightly backup runs, and backs off
+    whenever anything else on the server needs the CPU.</p>
+  <p>Each task is a slice of the sky and a range of spin frequencies to check in data from NASA's Fermi gamma-ray telescope.
+    Credit is the project's measure of work done; it only counts once another volunteer's computer has checked the same result,
+    so it lags a day or two behind.</p>
+  <p>Nothing here reaches into the house: thebe sends a short summary out to a small Cloudflare Worker, and this page reads it from there.</p>
+
+  <p class="prompt" style="margin-top:3rem"><b>(END)</b> <span class="cursor" aria-hidden="true"></span></p>
+</main>
+<footer>
+  dono.sh · Halifax, Nova Scotia · <a href="https://briandonohue.ca">briandonohue.ca</a>
+</footer>
+<nav class="keys" aria-label="Shortcuts">
+  <a href="/"><kbd>q</kbd><span>Back</span></a>
+  <a href="#now"><kbd>n</kbd><span>Now</span></a>
+  <a href="#tasks"><kbd>k</kbd><span>Tasks</span></a>
+  <a href="#how" class="hide-sm"><kbd>h</kbd><span>How</span></a>
+  <button type="button" class="rice"><kbd>t</kbd><span>rice: Moon</span></button>
+</nav>
+<script>
+const API = "https://thebe.dono.sh/api";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const dur = s => { if (s == null) return "–"; s = Math.max(0, s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+                   return (d ? d + "d " : "") + (d || h ? h + "h " : "") + m + "m"; };
+const n = v => v == null ? "–" : Math.round(v).toLocaleString("en-CA");
+const ago = s => s < 90 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? Math.round(s / 3600) + " h ago" : Math.round(s / 86400) + " days ago";
+// a text gauge: filled blocks in the teal, the rest in the line colour, sized to the cell
+function gauge(id, frac) {
+  const el = $(id), w = Math.max(8, Math.floor(el.clientWidth / (parseFloat(getComputedStyle(el).fontSize) * 0.6)));
+  const f = Math.round(Math.max(0, Math.min(1, frac || 0)) * w);
+  el.innerHTML = `<b>${"█".repeat(f)}</b>${"█".repeat(w - f)}`;
+}
+let last = null;
+function render() {
+  const d = last; if (!d) return;
+  const age = Date.now() / 1000 - (d.received || d.time || 0), stale = age > 900;
+  $("age").textContent = d.received ? "updated " + ago(age) : "no data yet";
+  const run = d.tasks?.filter(t => t.status === "running") || [];
+  const st = stale ? "no word from the house for " + ago(age).replace(" ago", "") : !d.ok ? "BOINC not answering"
+           : d.suspended ? "paused: " + d.suspended : d.running ? "computing" : "waiting for work";
+  $("state").textContent = st; $("state").className = "state" + (stale || !d.ok || d.suspended ? " warn" : "");
+  gauge("g-cores", (d.running || 0) / (d.cores || 4)); $("v-cores").textContent = `${d.running ?? 0} of ${d.cores || 4}`;
+  const prog = run.length ? run.reduce((a, t) => a + t.done, 0) / run.length : 0;
+  gauge("g-prog", prog); $("v-prog").textContent = run.length ? (prog * 100).toFixed(1) + "% avg" : "–";
+  gauge("g-power", d.watts != null && d.cap ? d.watts / d.cap : 0);
+  $("v-power").textContent = d.watts != null ? `${d.watts.toFixed(1)} of ${d.cap || "–"} W` : "–";
+  $("ps").innerHTML = (d.tasks || []).map(t => `<tr><td class="what">${esc(t.search)}</td><td class="num">${(t.done * 100).toFixed(1)}%</td>
+      <td class="num hide-sm">${t.status === "running" || t.status === "paused" ? dur(t.left_s) : ""}</td>
+      <td class="${t.status === "running" ? "run" : "dim"}">${esc(t.status)}</td></tr>`).join("")
+    || `<tr><td class="dim" colspan="4">no tasks right now</td></tr>`;
+  $("t-jobs").textContent = d.jobs_ok != null ? n(d.jobs_ok) + (d.jobs_err ? ` (${n(d.jobs_err)} errors)` : "") : "–";
+  $("t-cpu").textContent = dur(d.cpu_s);
+  $("t-credit").textContent = d.credit ? n(d.credit) : "0 (checks take a day or two)";
+  $("t-rac").textContent = d.credit_per_day != null ? n(d.credit_per_day) : d.rac ? n(d.rac) : "–";
+  $("t-cost").textContent = d.month_cost != null ? `about $${d.month_cost.toFixed(2)} a month (CPU only, at 19¢/kWh)` : "–";
+}
+async function load() {
+  try { const r = await fetch(API, {cache: "no-cache"}); last = await r.json(); render(); }
+  catch { $("age").textContent = "can't reach the mirror"; }
+}
+load(); setInterval(load, 60000); addEventListener("resize", render);
+</script>
+</body>
+</html>

@@ -14,9 +14,10 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script>try { const r = new URLSearchParams(location.search).get("rice") || localStorage.getItem("rice"); if (r && r !== "moon") document.documentElement.dataset.rice = r; } catch {}</script>
   <script src="/assets/rice.js" defer></script>
+  <script src="/assets/shell.js" defer></script>
 </head>
 <body>
-<header class="tmux"><span class="sess">dono</span><a href="/">0:home</a><a href="/network/" aria-current="page">1:network</a><span class="right clock">Halifax</span></header>
+<header class="tmux"><span class="sess">dono</span><a href="/">0:home</a><a href="/network/" aria-current="page">1:network</a><a href="/thebe/">2:thebe</a><span class="right clock">Halifax</span></header>
 <main>
   <p class="prompt"><b>dono@terra</b> ~ $ less writing/network.md</p>
   <h1>A home network named after the solar system</h1>
@@ -84,7 +85,8 @@
     <a href="https://einsteinathome.org/">Einstein@Home</a>, a volunteer computing project that searches telescope data for
     pulsars: spinning neutron stars whose beams sweep past Earth like a lighthouse. To keep the power bill flat, the CPU is capped
     at 25 watts. All four cores then run a little slower, for about a third of the power, which works out to a few dollars a month.
-    Work pauses for the nightly backup. thebe has its own page with the tasks it's working on, their progress and the power it's using.</p>
+    Work pauses for the nightly backup. thebe has its own page with the tasks it's working on, their progress and the power it's using, and
+    <a href="/thebe/">a live copy is here</a>.</p>
 
   <h2 id="pages">The pages</h2>
   <p>Each computer runs a tiny status page, a single Python file with no dependencies beyond
