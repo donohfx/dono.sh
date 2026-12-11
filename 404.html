@@ -1,5 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Not found · dono.sh</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"></head>
-<body><main><p class="prompt"><b>dono@terra</b> ~ $ cd here</p><p>cd: no such file or directory: here</p>
-<p class="prompt"><b>dono@terra</b> ~ $ cd <a href="/">~</a> <span class="cursor" aria-hidden="true"></span></p></main></body></html>
+<body><main><p class="prompt"><b>dono@terra</b> ~ $ cd <span class="nf">here</span></p><p>cd: no such file or directory: <span class="nf">here</span></p>
+<p class="prompt"><b>dono@terra</b> ~ $ cd <a href="/">~</a> <span class="cursor" aria-hidden="true"></span></p></main>
+<script>
+  // echo the path that was actually tried ("here" stays without JS)
+  let p = location.pathname; try { p = decodeURIComponent(p); } catch {}
+  p = p.replace(/^\/+|\/+$/g, "").slice(0, 60);
+  if (p) document.querySelectorAll(".nf").forEach(e => e.textContent = p);
+</script></body></html>
